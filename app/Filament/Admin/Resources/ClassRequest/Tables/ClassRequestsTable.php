@@ -34,6 +34,7 @@ class ClassRequestsTable
                     ->schema([
                         \Filament\Forms\Components\DateTimePicker::make('proposed_time')
                             ->label('Select Date and Time')
+                            ->minDate(now())
                             ->required(),
                     ])
                     ->action(function (array $data, $record) {

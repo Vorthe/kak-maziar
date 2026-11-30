@@ -14,6 +14,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/test/questions', [TestController::class, 'questions']);
     Route::post('/test/submit', [TestController::class, 'submit']);
+    Route::get('/test/attempt', [TestController::class, 'getAttempt']);
 });
 
 Route::apiResource('articles', ArticleController::class)->only(['index', 'show']);

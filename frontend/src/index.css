@@ -1,5 +1,6 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:wght@400;500;600&display=swap');
 
+@import "tailwindcss";
 
 :root {
   --parchment: #F4EBD9;
@@ -14,9 +15,8 @@
 
 body {
   background-color: var(--parchment);
-  margin: 0;
-  font-family: 'Lora', 'Georgia', serif;
   color: var(--dark-brown);
+  font-family: 'Lora', serif;
 }
 
 * {

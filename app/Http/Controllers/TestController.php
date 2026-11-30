@@ -51,6 +51,11 @@ class TestController extends Controller
         // Get the authenticated user
         $userId = auth()->id();
 
+        // Prevent retaking the test
+        if (\App\Models\Attempt::where('user_id', auth()->id())->exists()) {
+            return response()->json(['message' => 'You have already taken the test.'], 400);
+        }
+
         // Count correct answers
         $score = 0;
         foreach ($answers as $answer) {
@@ -90,6 +95,15 @@ class TestController extends Controller
         }
 
         return response()->json(['score' => $score, 'level' => $level]);
+    }
+
+    /**
+     * Get the latest placement test attempt for the authenticated user.
+     */
+    public function getAttempt()
+    {
+        $attempt = \App\Models\Attempt::where('user_id', auth()->id())->latest()->first();
+        return response()->json($attempt);
     }
 
     /**

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const LEVEL_DATA = {
   A1: { label: 'A1', color: '#3b82f6', emoji: '👶' },
@@ -9,105 +10,54 @@ const LEVEL_DATA = {
   C2: { label: 'C2', color: '#16a34a', emoji: '🏆' },
 };
 
-export default function TestResult({ result, onRestart }) {
-  const levelData = LEVEL_DATA[result.level] || LEVEL_DATA.A1;
-
+export default function TestResult({ result }) {
+  const navigate = useNavigate();
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f3f4f6', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2rem' }}>
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', textAlign: 'center' }}>
-        {/* Header */}
-        <div style={{ marginBottom: '2rem' }}>
-          <h1 style={{ fontSize: '1.8rem', margin: 0, color: '#111827' }}>
-            🎉 Test Complete!
-          </h1>
-        </div>
-
+    <div className="min-h-screen bg-[#F4EBD9] py-10 px-4 font-['Lora']">
+      <div className="max-w-lg mx-auto text-center">
         {/* Passport Card */}
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '2.5rem',
-            boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-            border: '4px solid #ffffff',
-            textAlign: 'center',
-          }}
-        >
-          {/* Level Badge */}
-          <div
-            style={{
-              display: 'inline-block',
-              padding: '0.5rem 1.5rem',
-              borderRadius: '9999px',
-              backgroundColor: levelData.color,
-              color: 'white',
-              fontWeight: 700,
-              fontSize: '1.5rem',
-              marginBottom: '1.5rem',
-            }}
-          >
-            {levelData.emoji} {result.level} {levelData.emoji}
-          </div>
+        <div className="bg-[#FDFBF7] border-4 border-[#D4AF37] rounded-xl p-10 max-w-lg mx-auto text-center shadow-2xl relative">
+          {/* Title */}
+          <h1 className="font-['Cinzel'] text-3xl text-[#7B241C] tracking-widest mb-2">
+            ENGLISH PASSPORT
+          </h1>
+          {/* Subtitle */}
+          <p className="text-[#6B5A4A] italic mb-8">by Kak Maziar</p>
 
-          {/* Name */}
-          <h2 style={{ margin: 0, color: '#111827', fontSize: '1.3rem' }}>
-            {result.user?.name || 'Your Name'}
-          </h2>
+          {/* Level */}
+          <div className="text-7xl font-bold text-[#7B241C] my-6 drop-shadow-md">
+            {result.level}
+          </div>
 
           {/* Score */}
-          <div style={{ marginTop: '1.5rem', fontSize: '0.9rem', color: '#6b7280' }}>
-            <span style={{ fontWeight: 600, color: '#374151' }}>Score:</span> {result.score} / {result.total}
-          </div>
-          <div style={{ marginTop: '0.25rem', fontSize: '0.8rem', color: '#6b7280' }}>
-            ({result.percentage}% accuracy)
+          <div className="text-xl text-[#3E2723]">
+            Score: {result.score} / {result.total} ({result.percentage}% accuracy)
           </div>
 
           {/* Level Description */}
-          <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: '#f9fafb', borderRadius: '8px', fontSize: '0.9rem', color: '#374151' }}>
-            <strong style={{ color: '#111827' }}>{result.level}:</strong> {getLevelDescription(result.level)}
+          <div className="mt-6 text-left text-[#3E2723] max-w-xs mx-auto">
+            <strong className="text-[#7B241C]">{result.level}:</strong> {getLevelDescription(result.level)}
           </div>
 
           {/* Book Your Class Button */}
           <button
-            onClick={onRestart}
-            style={{
-              marginTop: '2rem',
-              padding: '1rem 2rem',
-              backgroundColor: '#22c55e',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontSize: '1.1rem',
-              fontWeight: 700,
-              boxShadow: '0 4px 6px rgba(34, 197, 94, 0.3)',
-              transition: 'transform 0.15s, box-shadow 0.15s',
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.transform = 'translateY(-2px)';
-              e.target.style.boxShadow = '0 6px 8px rgba(34, 197, 94, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.transform = 'translateY(0)';
-              e.target.style.boxShadow = '0 4px 6px rgba(34, 197, 94, 0.3)';
-            }}
+            onClick={() => navigate('/dashboard')}
+            className="bg-[#7B241C] text-[#F4EBD9] font-['Cinzel'] py-3 rounded-md hover:bg-[#D4AF37] hover:text-[#3E2723] transition-all w-full mt-8"
           >
             📅 Book Your Class
           </button>
         </div>
 
-        <p style={{ marginTop: '1.5rem', color: '#6b7280', fontSize: '0.85rem' }}>
+        <p className="text-[#6B5A4A] text-sm mt-6">
           Your English Passport level determines the classes available for booking.
         </p>
       </div>
 
-      <style>{`
-        @media (max-width: 600px) {
-          h1 { font-size: 1.4rem; }
-          .passport-card { padding: 1.5rem; }
-          .level-badge { font-size: 1.2rem; padding: 0.4rem 1rem; }
-        }
-      `}</style>
+      <style>{`@media (max-width: 600px) {
+        h1 { font-size: 1.4rem; }
+        .passport-card { padding: 1.5rem; }
+        .level-badge { font-size: 1.2rem; padding: 0.4rem 1rem; }
+      }`}</style>
     </div>
   );
 }

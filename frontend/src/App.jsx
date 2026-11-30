@@ -65,7 +65,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Navbar user={user} onLogin={handleLogin} onLogout={handleLogout} onNavigate={handleNavigate} />
+      <Navbar user={user} setUser={setUser} />
 
       <Routes>
         <Route
@@ -111,6 +111,12 @@ export default function App() {
           }
         />
         <Route
+          path="/test"
+          element={
+            <PlacementTest />
+          }
+        />
+        <Route
           path="/test-result"
           element={
             <TestResult user={user} />
@@ -125,13 +131,13 @@ export default function App() {
         <Route
           path="/login"
           element={
-            <Login user={user} onLogin={handleLogin} />
+            <Login setUser={setUser} />
           }
         />
         <Route
           path="/register"
           element={
-            <Register user={user} onLogin={handleLogin} />
+            <Register setUser={setUser} />
           }
         />
       </Routes>

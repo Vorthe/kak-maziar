@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { ensureCsrf } from '../api';
 
-export default function Register({ onLogin }) {
+export default function Register({ setUser }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,8 +25,8 @@ export default function Register({ onLogin }) {
         password,
         password_confirmation: passwordConfirm,
       });
-      onLogin(res.data);
-      navigate('/');
+      setUser(res.data); // Update App.jsx state
+      navigate('/');     // Redirect to Home
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed.');
     }
@@ -43,7 +43,9 @@ export default function Register({ onLogin }) {
         boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
       }}
     >
-      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#111827' }}>Register</h2>
+      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#111827' }}>
+        Register
+      </h2>
 
       {error && (
         <p style={{ color: '#dc2626', fontSize: '0.85rem', textAlign: 'center', marginBottom: '1rem' }}>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { ensureCsrf } from '../api';
 
-export default function Login({ onLogin }) {
+export default function Login({ setUser }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -14,8 +14,8 @@ export default function Login({ onLogin }) {
     try {
       await ensureCsrf();
       const res = await api.post('/api/login', { email, password });
-      onLogin(res.data);
-      navigate('/');
+      setUser(res.data); // Update App.jsx state
+      navigate('/');     // Redirect to Home
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Check credentials.');
     }
@@ -32,7 +32,9 @@ export default function Login({ onLogin }) {
         boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
       }}
     >
-      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#111827' }}>Login</h2>
+      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#111827' }}>
+        Login
+      </h2>
 
       {error && (
         <p style={{ color: '#dc2626', fontSize: '0.85rem', textAlign: 'center', marginBottom: '1rem' }}>
@@ -57,21 +59,7 @@ export default function Login({ onLogin }) {
           required
           style={inputStyle}
         />
-        <button
-          type="submit"
-          style={{
-            padding: '0.8rem',
-            backgroundColor: '#111827',
-            color: 'white',
-            border: 'none',
-            borderRadius: '6px',
-            cursor: 'pointer',
-            fontSize: '1rem',
-            fontWeight: 600,
-          }}
-        >
-          Login
-        </button>
+        <button type="submit" className="w-full bg-[#7B241C] text-[#F4EBD9] p-3 rounded-md font-['Cinzel'] hover:bg-[#D4AF37] hover:text-[#3E2723] transition-all cursor-pointer">Login</button>
       </form>
     </div>
   );

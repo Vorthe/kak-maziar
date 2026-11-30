@@ -19,17 +19,17 @@ export default function StudentDashboard({ user }) {
     }
   };
 
-  useEffect(() => {
-    fetchRequests();
-  }, []);
-
   const handleRequestClass = async () => {
     try {
       await api.post("/api/classes/request", { status: "new" });
-      setSuccessMessage("Class request submitted. Please wait for a proposed time.");
+      setSuccessMessage(
+        "Class request submitted. Please wait for a teacher to propose a time."
+      );
       fetchRequests();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to submit class request.");
+      setError(
+        err.response?.data?.message || "Failed to submit class request."
+      );
     }
   };
 
@@ -39,156 +39,113 @@ export default function StudentDashboard({ user }) {
       setSuccessMessage("Class time confirmed! Booking is complete.");
       fetchRequests();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to confirm class time.");
+      setError(
+        err.response?.data?.message || "Failed to confirm class time."
+      );
     }
   };
 
-  const pendingRequests = requests.filter((r) => r.status === "new" || r.status === "proposed");
+  const activeStatuses = ["new", "proposed", "confirmed"];
+  const hasActiveRequest = requests.some((r) => activeStatuses.includes(r.status));
+
+  useEffect(() => {
+    fetchRequests();
+  }, []);
 
   if (loading) {
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-          color: "#6b7280",
-        }}
-      >
-        Loading...
+      <div className="min-h-screen bg-[#F4EBD9] py-10 px-4 font-['Lora']">
+        <div className="text-center">
+          <p className="text-[#3E2723]">Loading dashboard...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
-      <header
-        style={{
-          backgroundColor: "#111827",
-          color: "white",
-          padding: "2rem 2rem",
-          textAlign: "center",
-        }}
-      >
-        <h1 style={{ marginBottom: "0.5rem" }}>Student Dashboard</h1>
-        <p style={{ color: "#9ca3af", fontSize: "1rem" }}>
-          Hello, {user?.name}. Manage your class bookings here.
-        </p>
-      </header>
+    <div className="min-h-screen bg-[#F4EBD9] py-10 px-4 font-['Lora']">
+      <h1 className="font-['Cinzel'] text-3xl text-[#3E2723] mb-6">
+        My Dashboard
+      </h1>
 
-      <main style={{ padding: "2rem", maxWidth: "900px", margin: "0 auto" }}>
-        {error && (
-          <div style={{ color: "#dc2626", marginBottom: "1rem", padding: "0.75rem", backgroundColor: "#fef2f2", borderRadius: "6px" }}>
-            {error}
-          </div>
-        )}
+      {error && (
+        <div className="text-red-600 mb-4 px-4 py-3 bg-red-50 rounded-lg">
+          {error}
+        </div>
+      )}
 
-        {successMessage && (
-          <div style={{ color: "#16a34a", marginBottom: "1rem", padding: "0.75rem", backgroundColor: "#f0fdf4", borderRadius: "6px" }}>
-            {successMessage}
-          </div>
-        )}
+      {successMessage && (
+        <div className="text-green-600 mb-4 px-4 py-3 bg-green-50 rounded-lg">
+          {successMessage}
+        </div>
+      )}
 
-        {/* Request a Class Button */}
-        {pendingRequests.length === 0 && (
-          <div style={{ marginBottom: "2rem" }}>
-            <button
-              onClick={handleRequestClass}
-              style={{
-                padding: "0.9rem 1.5rem",
-                backgroundColor: "#111827",
-                color: "white",
-                border: "none",
-                borderRadius: "6px",
-                cursor: "pointer",
-                fontSize: "1rem",
-                fontWeight: 600,
-              }}
+      {requests.length > 0 && (
+        <div className="space-y-4">
+          {requests.map((r) => (
+            <div
+              key={r.id}
+              className="bg-[#FDFBF7] border border-[#E0C8A8] rounded-lg p-6 shadow-sm mb-4"
             >
-              + Request a Class
-            </button>
-          </div>
-        )}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="text-[#3E2723] font-semibold">
+                    Class Request #{r.id}
+                  </span>
 
-        {/* Requests List */}
-        {pendingRequests.length > 0 && (
-          <div style={{ marginBottom: "2rem" }}>
-            <h2 style={{ marginBottom: "1rem", color: "#111827" }}>My Class Requests</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              {pendingRequests.map((r) => (
-                <div
-                  key={r.id}
-                  style={{
-                    border: "1px solid #e5e7eb",
-                    borderRadius: "8px",
-                    padding: "1.5rem",
-                    backgroundColor: "#ffffff",
-                  }}
-                >
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginBottom: "1rem" }}>
-                    <span style={{ fontSize: "0.9rem", color: "#6b7280" }}>
-                      Status: <span style={{ color: "#374151", fontWeight: 600 }}>{r.status}</span>
+                  {r.status === "new" && (
+                    <span className="inline-block bg-[#F4EBD9] text-[#3E2723] border border-[#E0C8A8] rounded-full px-3 py-1 text-xs font-['Cinzel']">
+                      Waiting for teacher
                     </span>
-                    <span style={{ fontSize: "0.9rem", color: "#6b7280" }}>
-                      Created: {new Date(r.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
-                    </span>
-                  </div>
+                  )}
 
                   {r.status === "proposed" && r.proposed_time && (
-                    <div style={{ marginBottom: "1rem" }}>
-                      <span style={{ fontSize: "0.9rem", color: "#6b7280" }}>
-                        Proposed Time: <span style={{ color: "#374151", fontWeight: 600 }}>{new Date(r.proposed_time).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
+                    <span className="text-[#3E2723] font-semibold">
+                      Proposed: {new Date(r.proposed_time).toLocaleString()}
+                    </span>
+                  )}
+
+                  {r.status === "confirmed" && (
+                    <div className="text-[#3E2723]">
+                      <span className="inline-block bg-[#2E7D32] text-white rounded-full px-3 py-1 text-xs font-['Cinzel']">
+                        Class Confirmed!
+                      </span>
+                      <span className="ml-2 text-[#6B5A4A]">
+                        Confirmed: {new Date(r.proposed_time).toLocaleString()}
                       </span>
                     </div>
                   )}
-
-                  {r.status === "proposed" && (
-                    <div style={{ display: "flex", gap: "0.75rem" }}>
-                      <button
-                        onClick={() => handleConfirmTime(r.id)}
-                        style={{
-                          padding: "0.6rem 1.2rem",
-                          backgroundColor: "#3b82f6",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                          fontSize: "0.9rem",
-                          fontWeight: 600,
-                        }}
-                      >
-                        Confirm Time
-                      </button>
-                    </div>
-                  )}
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {requests.length === 0 && !loading && (
-          <div style={{ textAlign: "center", padding: "3rem", color: "#6b7280", backgroundColor: "#f9fafb", borderRadius: "8px" }}>
-            <p style={{ marginBottom: "1rem" }}>No class requests yet.</p>
-            <button
-              onClick={handleRequestClass}
-              style={{
-                padding: "0.8rem 1.5rem",
-                backgroundColor: "#111827",
-                color: "white",
-                border: "none",
-                borderRadius: "6px",
-                cursor: "pointer",
-                fontSize: "0.95rem",
-                fontWeight: 600,
-              }}
-            >
-              Request a Class
-            </button>
-          </div>
-        )}
-      </main>
+                {r.status === "proposed" && (
+                  <button
+                    onClick={() => handleConfirmTime(r.id)}
+                    className="bg-[#7B241C] hover:bg-[#D4AF37] text-white px-4 py-2 rounded-md font-['Cinzel']"
+                  >
+                    Confirm Time
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!requests.length ? (
+        <div className="text-center">
+          <p className="text-[#3E2723]">No class requests yet.</p>
+          <button
+            onClick={handleRequestClass}
+            className="bg-[#7B241C] hover:bg-[#D4AF37] text-white px-6 py-3 rounded-md font-['Cinzel'] mt-4"
+          >
+            Request a Class
+          </button>
+        </div>
+      ) : hasActiveRequest ? (
+        <div className="text-center text-[#3E2723]">
+          You already have an active class request. Please wait for the teacher.
+        </div>
+      ) : null}
     </div>
   );
 }
