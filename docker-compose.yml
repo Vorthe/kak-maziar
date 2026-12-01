@@ -1,0 +1,55 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kak-maziar-app
+    container_name: kak-maziar-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - kak-network
+    depends_on:
+      - db
+      - redis
+
+  web:
+    image: nginx:alpine
+    container_name: kak-maziar-web
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx:/etc/nginx/conf.d
+    depends_on:
+      - app
+    networks:
+      - kak-network
+
+  db:
+    image: postgres:15
+    container_name: kak-maziar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kak_maziar
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+    networks:
+      - kak-network
+
+  redis:
+    image: redis:alpine
+    container_name: kak-maziar-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379" # Mapping to 6380 as per your local setup
+    networks:
+      - kak-network
+
+networks:
+  kak-network:
+    driver: bridge
