@@ -12,16 +12,21 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
-# ---------- مرحله ۳: ایمیج نهایی (خام و استاندارد) ----------
+# ---------- مرحله ۳: ایمیج نهایی ----------
 FROM php:8.3-fpm
 
-# اسکریپت شروع: پاک کردن کش، اجرای مایگریشن و بعد روشن کردن سرویس‌ها
-RUN echo '#!/bin/sh\n\
-php artisan config:clear\n\
-php artisan route:clear\n\
-php artisan view:clear\n\
-gosu www-data php artisan migrate --force\n\
-exec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
+# نصب Nginx، Supervisor، Gosu و پیش‌نیازها
+RUN apt-get update && apt-get install -y \
+    nginx \
+    supervisor \
+    gosu \
+    libpq-dev \
+    libzip-dev \
+    libicu-dev \
+    libpng-dev \
+    unzip \
+    && docker-php-ext-install pdo_pgsql pdo_mysql zip intl bcmath gd \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # نصب Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -37,7 +42,7 @@ COPY --from=frontend-builder --chown=www-data:www-data /app/dist /var/www/html/p
 # تنظیم دسترسی‌ها
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# تنظیمات Nginx (گوش دادن روی پورت 8080)
+# تنظیمات Nginx (تغییر مسیر به conf.d که در Debian استاندارد است)
 RUN echo "server { \
     listen 8080; \
     root /var/www/html/public; \
@@ -50,13 +55,16 @@ RUN echo "server { \
         fastcgi_pass 127.0.0.1:9000; \
         fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name; \
     } \
-}" > /etc/nginx/sites-available/default
+}" > /etc/nginx/conf.d/default.conf
 
-# تنظیمات Supervisor (اجرای همزمان Nginx و PHP-FPM)
+# تنظیمات Supervisor
 RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'" > /etc/supervisor/conf.d/supervisord.conf
 
-# اسکریپت شروع: اجرای مایگریشن با کاربر www-data و سپس روشن کردن سرویس‌ها
+# اسکریپت شروع
 RUN echo '#!/bin/sh\n\
+php artisan config:clear\n\
+php artisan route:clear\n\
+php artisan view:clear\n\
 gosu www-data php artisan migrate --force\n\
 exec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
