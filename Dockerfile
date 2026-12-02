@@ -1,4 +1,4 @@
-# ---------- مرحله ۱: بیلد کردن فرانت‌اند ----------
+# ---------- مرحله ۱: بیلد فرانت‌اند ----------
 FROM node:20-alpine AS frontend-builder
 WORKDIR /app
 COPY frontend/package*.json ./
@@ -6,20 +6,32 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# ---------- مرحله ۲: ایمیج نهایی برای پروداکشن ----------
+# ---------- مرحله ۲: نصب وابستگی‌های PHP (Vendor) ----------
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-scripts
+
+# ---------- مرحله ۳: ایمیج نهایی ----------
 FROM serversideup/php:8.3-fpm-nginx
 
-# 1. تغییر موقت کاربر به root برای انجام عملیات کپی فایل‌ها
 USER root
 
-# 2. کپی کردن کل پروژه لاراول به مسیر پیش‌فرض ایمیج
+# کپی کردن کدهای اصلی لاراول
 COPY --chown=www-data:www-data . /var/www/html
 
-# 3. کپی کردن فایل‌های بیلد شده ری‌اکت به پوشه public لاراول
+# کپی کردن پوشه vendor که در مرحله قبل ساخته شد
+COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
+
+# کپی کردن فایل‌های بیلد شده فرانت‌اند
 COPY --from=frontend-builder --chown=www-data:www-data /app/dist /var/www/html/public
 
-# 4. اطمینان از دسترسی صحیح به پوشه‌های استوریج و کش
+# اطمینان از دسترسی‌های صحیح
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# 5. برگشت به کاربر پیش‌فرض (www-data)
 USER www-data
