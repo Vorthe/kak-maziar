@@ -6,28 +6,32 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# ---------- مرحله ۲: نصب وابستگی‌های PHP ----------
+# ---------- مرحله ۲: نصب وابستگی‌های PHP (Vendor) ----------
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
+# نادیده گرفتن نیازمندی‌های پلتفرم (چون در مرحله بعد نصب می‌شوند)
 RUN composer install \
     --no-dev \
     --no-interaction \
     --prefer-dist \
     --optimize-autoloader \
-    --no-scripts
+    --no-scripts \
+    --ignore-platform-reqs
 
 # ---------- مرحله ۳: ایمیج نهایی (خام و استاندارد) ----------
 FROM php:8.3-fpm
 
-# نصب Nginx، Supervisor و پیش‌نیازها
+# نصب Nginx، Supervisor و پیش‌نیازهای سیستمی
 RUN apt-get update && apt-get install -y \
     nginx \
     supervisor \
     libpq-dev \
     libzip-dev \
+    libicu-dev \
+    libpng-dev \
     unzip \
-    && docker-php-ext-install pdo_pgsql pdo_mysql zip \
+    && docker-php-ext-install pdo_pgsql pdo_mysql zip intl bcmath gd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # نصب Composer
