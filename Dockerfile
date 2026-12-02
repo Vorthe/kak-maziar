@@ -10,14 +10,8 @@ RUN npm run build
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-# نادیده گرفتن نیازمندی‌های پلتفرم (چون در مرحله بعد نصب می‌شوند)
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --prefer-dist \
-    --optimize-autoloader \
-    --no-scripts \
-    --ignore-platform-reqs
+# نکته کلیدی: خط --ignore-platform-reqs اینجاست تا ارور ext-intl نده
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
 # ---------- مرحله ۳: ایمیج نهایی (خام و استاندارد) ----------
 FROM php:8.3-fpm
