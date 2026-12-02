@@ -6,7 +6,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# ---------- مرحله ۲: نصب وابستگی‌های PHP (Vendor) ----------
+# ---------- مرحله ۲: نصب وابستگی‌های PHP ----------
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
@@ -17,30 +17,56 @@ RUN composer install \
     --optimize-autoloader \
     --no-scripts
 
-# ---------- مرحله ۳: ایمیج نهایی ----------
-FROM serversideup/php:8.3-fpm-nginx
+# ---------- مرحله ۳: ایمیج نهایی (خام و استاندارد) ----------
+FROM php:8.3-fpm
 
-USER root
+# نصب Nginx، Supervisor و پیش‌نیازها
+RUN apt-get update && apt-get install -y \
+    nginx \
+    supervisor \
+    libpq-dev \
+    libzip-dev \
+    unzip \
+    && docker-php-ext-install pdo_pgsql pdo_mysql zip \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# کپی کردن کدهای اصلی لاراول
+# نصب Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# تنظیم پوشه کاری
+WORKDIR /var/www/html
+
+# کپی کردن فایل‌های پروژه و پوشه vendor
 COPY --chown=www-data:www-data . /var/www/html
-
-# کپی کردن پوشه vendor ساخته شده
 COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
 
 # کپی کردن فایل‌های بیلد شده فرانت‌اند
 COPY --from=frontend-builder --chown=www-data:www-data /app/dist /var/www/html/public
 
-# اطمینان از دسترسی‌های صحیح
+# تنظیم دسترسی‌ها
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# غیرفعال کردن اسکریپت‌های خودکار ایمیج (برای جلوگیری از کرش)
-ENV AUTORUN_ENABLED=false
+# تنظیمات Nginx (گوش دادن روی پورت 8080)
+RUN echo "server { \
+    listen 8080; \
+    root /var/www/html/public; \
+    index index.php index.html; \
+    location / { \
+        try_files \$uri \$uri/ /index.php?\$query_string; \
+    } \
+    location ~ \.php$ { \
+        include fastcgi_params; \
+        fastcgi_pass 127.0.0.1:9000; \
+        fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name; \
+    } \
+}" > /etc/nginx/sites-available/default
 
-# ساخت یک اسکریپت شخصی برای اجرای مایگریشن و بالا آوردن سرور
-RUN echo '#!/bin/sh\n\
-php artisan migrate --force\n\
-exec /init' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
+# تنظیمات Supervisor (اجرای همزمان Nginx و PHP-FPM)
+RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'" > /etc/supervisor/conf.d/supervisord.conf
 
-USER www-data
-ENTRYPOINT ["/usr/local/bin/start.sh"]
+# اسکریپت شروع: اجرای مایگریشن و بعد روشن کردن سرویس‌ها
+RUN echo '#!/bin/sh\nphp artisan migrate --force\nexec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
+
+EXPOSE 8080
+
+CMD ["/usr/local/bin/start.sh"]
