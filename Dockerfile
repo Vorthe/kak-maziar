@@ -10,16 +10,16 @@ RUN npm run build
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-# نکته کلیدی: خط --ignore-platform-reqs اینجاست تا ارور ext-intl نده
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
 # ---------- مرحله ۳: ایمیج نهایی (خام و استاندارد) ----------
 FROM php:8.3-fpm
 
-# نصب Nginx، Supervisor و پیش‌نیازهای سیستمی
+# نصب Nginx، Supervisor، Gosu (برای تغییر کاربر) و پیش‌نیازها
 RUN apt-get update && apt-get install -y \
     nginx \
     supervisor \
+    gosu \
     libpq-dev \
     libzip-dev \
     libicu-dev \
@@ -34,11 +34,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # تنظیم پوشه کاری
 WORKDIR /var/www/html
 
-# کپی کردن فایل‌های پروژه و پوشه vendor
+# کپی کردن فایل‌های پروژه
 COPY --chown=www-data:www-data . /var/www/html
 COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
-
-# کپی کردن فایل‌های بیلد شده فرانت‌اند
 COPY --from=frontend-builder --chown=www-data:www-data /app/dist /var/www/html/public
 
 # تنظیم دسترسی‌ها
@@ -62,8 +60,10 @@ RUN echo "server { \
 # تنظیمات Supervisor (اجرای همزمان Nginx و PHP-FPM)
 RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'" > /etc/supervisor/conf.d/supervisord.conf
 
-# اسکریپت شروع: اجرای مایگریشن و بعد روشن کردن سرویس‌ها
-RUN echo '#!/bin/sh\nphp artisan migrate --force\nexec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
+# اسکریپت شروع: اجرای مایگریشن با کاربر www-data و سپس روشن کردن سرویس‌ها
+RUN echo '#!/bin/sh\n\
+gosu www-data php artisan migrate --force\n\
+exec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
 EXPOSE 8080
 
