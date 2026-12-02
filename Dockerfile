@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # مرحله دوم: محیط اصلی لاراول
-FROM serversideup/php:8.3-fpm
+FROM serversideup/php:8.3-fpm-nginx
 
 # کپی کردن فایل‌های پروژه
 COPY . /var/www/html
