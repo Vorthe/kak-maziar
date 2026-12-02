@@ -25,7 +25,7 @@ USER root
 # کپی کردن کدهای اصلی لاراول
 COPY --chown=www-data:www-data . /var/www/html
 
-# کپی کردن پوشه vendor که در مرحله قبل ساخته شد
+# کپی کردن پوشه vendor که در مرحله ۲ ساخته شد
 COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
 
 # کپی کردن فایل‌های بیلد شده فرانت‌اند
