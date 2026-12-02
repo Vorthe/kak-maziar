@@ -15,18 +15,13 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 # ---------- مرحله ۳: ایمیج نهایی (خام و استاندارد) ----------
 FROM php:8.3-fpm
 
-# نصب Nginx، Supervisor، Gosu (برای تغییر کاربر) و پیش‌نیازها
-RUN apt-get update && apt-get install -y \
-    nginx \
-    supervisor \
-    gosu \
-    libpq-dev \
-    libzip-dev \
-    libicu-dev \
-    libpng-dev \
-    unzip \
-    && docker-php-ext-install pdo_pgsql pdo_mysql zip intl bcmath gd \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# اسکریپت شروع: پاک کردن کش، اجرای مایگریشن و بعد روشن کردن سرویس‌ها
+RUN echo '#!/bin/sh\n\
+php artisan config:clear\n\
+php artisan route:clear\n\
+php artisan view:clear\n\
+gosu www-data php artisan migrate --force\n\
+exec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
 # نصب Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
