@@ -77,7 +77,9 @@ php artisan config:clear\n\
 php artisan route:clear\n\
 php artisan view:clear\n\
 php artisan storage:link\n\
+php artisan filament:upgrade\n\
 php artisan filament:assets\n\
+php artisan livewire:publish --assets\n\
 php artisan migrate --force\n\
 php artisan db:seed --force\n\
 gosu www-data php artisan migrate --force\n\
