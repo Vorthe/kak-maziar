@@ -1,18 +1,27 @@
-# ---------- مرحله ۱: بیلد فرانت‌اند ----------
+# ---------- مرحله ۱: بیلد فرانت‌اند ری‌اکت ----------
 FROM node:20-alpine AS frontend-builder
-WORKDIR /app
+WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# ---------- مرحله ۲: نصب وابستگی‌های PHP (Vendor) ----------
+# ---------- مرحله ۲: بیلد فایل‌های Vite لاراول و فیلامنت ----------
+FROM node:20-alpine AS laravel-builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY vite.config.js ./
+COPY resources/ ./resources/
+RUN npm run build
+
+# ---------- مرحله ۳: نصب وابستگی‌های PHP ----------
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
-# ---------- مرحله ۳: ایمیج نهایی ----------
+# ---------- مرحله ۴: ایمیج نهایی ----------
 FROM php:8.3-fpm
 
 # نصب Nginx، Supervisor، Gosu و پیش‌نیازها
@@ -38,11 +47,12 @@ WORKDIR /var/www/html
 COPY --chown=www-data:www-data . /var/www/html
 COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
 COPY --from=frontend-builder --chown=www-data:www-data /app/dist /var/www/html/public
+COPY --from=laravel-builder --chown=www-data:www-data /app/public/build /var/www/html/public/build
 
 # تنظیم دسترسی‌ها
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# تنظیمات Nginx (تغییر مسیر به conf.d که در Debian استاندارد است)
+# تنظیمات Nginx
 RUN echo "server { \
     listen 8080; \
     root /var/www/html/public; \
