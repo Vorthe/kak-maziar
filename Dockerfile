@@ -46,7 +46,8 @@ WORKDIR /var/www/html
 # کپی کردن فایل‌های پروژه
 COPY --chown=www-data:www-data . /var/www/html
 COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
-COPY --from=frontend-builder --chown=www-data:www-data /app/dist /var/www/html/public
+# تغییر مسیر پوشه dist به مسیر واقعی‌اش
+COPY --from=frontend-builder --chown=www-data:www-data /app/frontend/dist /var/www/html/public
 COPY --from=laravel-builder --chown=www-data:www-data /app/public/build /var/www/html/public/build
 
 # تنظیم دسترسی‌ها
