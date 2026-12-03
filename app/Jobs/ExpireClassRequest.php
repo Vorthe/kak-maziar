@@ -5,32 +5,26 @@ namespace App\Jobs;
 use App\Models\ClassRequest;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
 class ExpireClassRequest implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /** @var \App\Models\ClassRequest */
     protected $classRequest;
 
-    /**
-     * Create a new job instance.
-     */
     public function __construct(ClassRequest $classRequest)
     {
         $this->classRequest = $classRequest;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-        // Reconcile in case the request was already confirmed by the teacher
-        // or cancelled before the timeout elapsed.
+        // اگر وضعیت هنوز pending (یا همون new) بود، یعنی کاربر پرداخت نکرده
         if ($this->classRequest->status === 'new') {
-            $this->classRequest->delete();
+            $this->classRequest->update(['status' => 'cancelled']);
         }
     }
 }

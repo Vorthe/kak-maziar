@@ -63,8 +63,8 @@ RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n
 # اسکریپت شروع
 RUN echo '#!/bin/sh\n\
 php artisan config:clear\n\
-php artisan route:clear\n\
-php artisan view:clear\n\
+php artisan migrate --force\n\
+php artisan db:seed --force\n\
 gosu www-data php artisan migrate --force\n\
 exec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
