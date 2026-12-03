@@ -1,25 +1,33 @@
-import axios from 'axios'
+import axios from "axios";
+
+// در محیط پروداکشن، از آدرس نسبی استفاده می‌کنیم تا هم روی رندر کار کند و هم روی لوکال
+const baseURL = window.location.origin;
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000',
-  withCredentials: true,
-  headers: {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-  },
-  xsrfCookieName: 'XSRF-TOKEN',
-  xsrfHeaderName: 'X-XSRF-TOKEN',
-})
+    baseURL: baseURL,
+    withCredentials: true,
+    headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+    },
+    xsrfCookieName: "XSRF-TOKEN",
+    xsrfHeaderName: "X-XSRF-TOKEN",
+});
 
+// اینترسپتور برای توکن CSRF
 api.interceptors.request.use((config) => {
-  const token = document.cookie.split('; ').find((row) => row.startsWith('XSRF-TOKEN='))
-  if (token) {
-    config.headers['X-XSRF-TOKEN'] = decodeURIComponent(token.split('=')[1])
-  }
-  return config
-})
+    const token = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("XSRF-TOKEN="));
+    if (token) {
+        config.headers["X-XSRF-TOKEN"] = decodeURIComponent(
+            token.split("=")[1],
+        );
+    }
+    return config;
+});
 
-export const ensureCsrf = () => api.get('/sanctum/csrf-cookie')
+export const ensureCsrf = () => api.get("/sanctum/csrf-cookie");
 
-export default api
+export default api;
