@@ -6,7 +6,7 @@ RUN npm install
 COPY frontend/ ./
 RUN npm run build
 
-# ---------- مرحله ۲: بیلد فایل‌های Vite لاراول و فیلامنت ----------
+# ---------- مرحله ۲: بیلد فایل‌های Vite لاراول ----------
 FROM node:20-alpine AS laravel-builder
 WORKDIR /app
 COPY package*.json ./
@@ -46,9 +46,13 @@ WORKDIR /var/www/html
 # کپی کردن فایل‌های پروژه
 COPY --chown=www-data:www-data . /var/www/html
 COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
-# تغییر مسیر پوشه dist به مسیر واقعی‌اش
 COPY --from=frontend-builder --chown=www-data:www-data /app/frontend/dist /var/www/html/public
 COPY --from=laravel-builder --chown=www-data:www-data /app/public/build /var/www/html/public/build
+
+# ⭐️ نکته کلیدی: ساخت Assetهای Filament و Livewire در زمان Build (نه Runtime)
+RUN php artisan filament:assets && \
+    php artisan livewire:publish --assets && \
+    chown -R www-data:www-data /var/www/html/public
 
 # تنظیم دسترسی‌ها
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
@@ -71,15 +75,12 @@ RUN echo "server { \
 # تنظیمات Supervisor
 RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'" > /etc/supervisor/conf.d/supervisord.conf
 
-# اسکریپت شروع
+# اسکریپت شروع (فقط برای مایگریشن و سید)
 RUN echo '#!/bin/sh\n\
 php artisan config:clear\n\
 php artisan route:clear\n\
 php artisan view:clear\n\
 php artisan storage:link\n\
-php artisan filament:upgrade\n\
-php artisan filament:assets\n\
-php artisan livewire:publish --assets\n\
 php artisan migrate --force\n\
 php artisan db:seed --force\n\
 gosu www-data php artisan migrate --force\n\
