@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // این خط جادو می‌کند: به لاراول می‌گوید درخواست‌های SPA را به صورت Stateful (کوکی) بشناسد
+        // اعتماد به پروکسی‌ها برای تشخیص درست HTTPS
+        $middleware->trustProxies(at: '*');
+        
+        // تنظیمات قبلی شما (statefulApi و ...)
         $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
