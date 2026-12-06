@@ -15,12 +15,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/test/questions', [TestController::class, 'questions']);
     Route::post('/test/submit', [TestController::class, 'submit']);
     Route::get('/test/attempt', [TestController::class, 'getAttempt']);
+
+    Route::prefix('classes')->group(function () {
+        Route::post('/request', [ClassRequestController::class, 'request']);
+        Route::get('/my-requests', [ClassRequestController::class, 'myRequests']);
+        Route::post('/{classRequest}/confirm', [ClassRequestController::class, 'confirm']);
+    });
 });
 
 Route::apiResource('articles', ArticleController::class)->only(['index', 'show']);
-
-Route::prefix('classes')->group(function () {
-    Route::post('/request', [ClassRequestController::class, 'request']);
-    Route::get('/my-requests', [ClassRequestController::class, 'myRequests']);
-    Route::post('/{classRequest}/confirm', [ClassRequestController::class, 'confirm']);
-});

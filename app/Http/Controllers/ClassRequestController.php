@@ -28,7 +28,7 @@ class ClassRequestController extends Controller
         ]);
 
         // Prevent creating multiple active requests
-        if (ClassRequest::where('user_id', $request->user()->id)->whereIn('status', ['new', 'proposed', 'confirmed'])->exists()) {
+        if (ClassRequest::where('user_id', auth()->id())->whereIn('status', ['new', 'proposed', 'confirmed'])->exists()) {
             return response()->json(['message' => 'You already have an active class request.'], 400);
         }
 
