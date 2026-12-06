@@ -2,47 +2,38 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches:
-      - main
+    branches: [ "main", "feature/ci-cd-deployment", "feature/day-1-tests", "feature/day-3-user-profile" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-      - name: Setup PHP 8.3
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.3
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: pdo, pgsql, sqlite, mbstring, zip, gd, intl
+        coverage: none
 
-      - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader
+    - name: Install Composer Dependencies
+      run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
 
-      - name: Install npm dependencies and build frontend
-        run: cd frontend && npm ci && npm run build
+    - name: Install NPM Dependencies & Build
+      working-directory: ./frontend
+      run: |
+        npm install
+        npm run build
 
-      - name: Run tests
-        run: php artisan test --filter=AuthTest
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: frontend-dist
-          path: frontend/dist
-
-  deploy:
-    needs: test-and-build
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Trigger Render deploy hook
-        run: curl ${{ secrets.RENDER_DEPLOY_HOOK }}
+    - name: Run Tests
+      run: php artisan test

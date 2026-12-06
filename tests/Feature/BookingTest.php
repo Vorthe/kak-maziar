@@ -57,6 +57,29 @@ class BookingTest extends TestCase
     }
 
     /**
+     * Requesting a class pushes the expiry job onto the queue.
+     */
+    public function test_requesting_a_class_dispatches_the_expire_job(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user, 'sanctum')->postJson('/api/classes/request', [
+            'proposed_time' => now()->addDay()->addHour()->toIso8601String(),
+        ]);
+
+        $response->assertStatus(201);
+
+        $this->assertDatabaseHas('class_requests', [
+            'user_id' => $user->id,
+            'status' => 'new',
+        ]);
+
+        Queue::assertPushed(ExpireClassRequest::class, 1);
+    }
+
+    /**
      * An authenticated user cannot request another class while one is active.
      */
     public function test_authenticated_user_cannot_request_another_class_while_one_is_active(): void

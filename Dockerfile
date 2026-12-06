@@ -22,10 +22,15 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
 # ---------- مرحله ۴: ایمیج نهایی ----------
-FROM php:8.3-fpm
+FROM php:8.3-fpm-bookworm
 
-# نصب Nginx، Supervisor، Gosu و پیش‌نیازها
-RUN apt-get update && apt-get install -y \
+# تغییر منبع به آینه ایرانی برای دور زدن تحریم
+RUN sed -i 's/deb.debian.org/mirror.arvancloud.ir/g' /etc/apt/sources.list.d/debian.sources || true
+RUN sed -i 's/security.debian.org/mirror.arvancloud.ir/g' /etc/apt/sources.list.d/debian.sources || true
+
+# نصب پیش‌نیازها + کامپایل Redis از سورس گیت‌هاب (دور زدن PECL)
+# نصب پیش‌نیازها + کامپایل Redis از سورس گیت‌هاب (دور زدن PECL)
+RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
     supervisor \
     gosu \
@@ -33,9 +38,19 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libicu-dev \
     libpng-dev \
+    libssl-dev \
     unzip \
+    curl \
+    $PHPIZE_DEPS \
     && docker-php-ext-install pdo_pgsql pdo_mysql zip intl bcmath gd \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    && mkdir -p /usr/src/php/ext/redis \
+    && curl -L -o /tmp/redis.tar.gz https://github.com/phpredis/phpredis/archive/refs/tags/6.0.2.tar.gz \
+    && tar xfz /tmp/redis.tar.gz -C /usr/src/php/ext/redis --strip-components=1 \
+    && rm -rf /tmp/redis.tar.gz \
+    && docker-php-ext-install redis \
+    && apt-get purge -y --auto-remove $PHPIZE_DEPS \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # نصب Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -49,8 +64,9 @@ COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
 COPY --from=frontend-builder --chown=www-data:www-data /app/frontend/dist /var/www/html/public
 COPY --from=laravel-builder --chown=www-data:www-data /app/public/build /var/www/html/public/build
 
-# ⭐️ نکته کلیدی: ساخت Assetهای Filament و Livewire در زمان Build (نه Runtime)
-RUN php artisan filament:assets && \
+# ساخت Assetهای Filament و Livewire
+RUN rm -f bootstrap/cache/*.php && \
+    php artisan filament:assets && \
     php artisan livewire:publish --assets && \
     chown -R www-data:www-data /var/www/html/public
 
@@ -72,10 +88,10 @@ RUN echo "server { \
     } \
 }" > /etc/nginx/conf.d/default.conf
 
-# تنظیمات Supervisor
-RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'" > /etc/supervisor/conf.d/supervisord.conf
+# تنظیمات Supervisor (شامل PHP-FPM، Nginx و Queue Worker)
+RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'\n\n[program:queue-worker]\ncommand=php artisan queue:work redis --sleep=3 --tries=3\nautostart=true\nautorestart=true\nuser=www-data\nstdout_logfile=/dev/stdout\nstdout_logfile_maxbytes=0\nstderr_logfile=/dev/stderr\nstderr_logfile_maxbytes=0" > /etc/supervisor/conf.d/supervisord.conf
 
-# اسکریپت شروع (فقط برای مایگریشن و سید)
+# اسکریپت شروع
 RUN echo '#!/bin/sh\n\
 php artisan config:clear\n\
 php artisan route:clear\n\
