@@ -14,7 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // اعتماد به پروکسی‌ها برای تشخیص درست HTTPS
         $middleware->trustProxies(at: '*');
-        
         // تنظیمات قبلی شما (statefulApi و ...)
         $middleware->statefulApi();
     })
