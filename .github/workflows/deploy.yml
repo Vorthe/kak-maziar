@@ -21,8 +21,14 @@ jobs:
         extensions: pdo, pgsql, sqlite, mbstring, zip, gd, intl
         coverage: none
 
+    - name: Copy .env
+      run: cp .env.example .env
+
     - name: Install Composer Dependencies
       run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+    - name: Generate App Key
+      run: php artisan key:generate
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
