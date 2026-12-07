@@ -22,9 +22,17 @@ export default function Navbar({ user, handleLogout }) {
             <div className="relative ml-4">
               <button 
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-[#7B241C] text-[#F4EBD9] font-bold font-['Cinzel'] focus:outline-none border border-[#D4AF37]"
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-[#7B241C] text-[#F4EBD9] font-bold font-['Cinzel'] focus:outline-none overflow-hidden border-2 border-[#D4AF37]"
               >
-                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                {user.avatar ? (
+                  <img 
+                    src={user.avatar} 
+                    alt="Avatar" 
+                    className="w-full h-full object-cover" 
+                  />
+                ) : (
+                  user.name.charAt(0).toUpperCase()
+                )}
               </button>
 
               {dropdownOpen && (
