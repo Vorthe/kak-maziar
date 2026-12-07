@@ -4,6 +4,15 @@ import { Link } from 'react-router-dom';
 export default function Navbar({ user, handleLogout }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
+  const getAvatarUrl = (avatar) => {
+    if (!avatar) return null;
+    if (avatar.startsWith('http')) return avatar;
+    // In production (Render), the storage is served from the same domain.
+    // In local, it's on port 8000.
+    const base = window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin;
+    return `${base}/storage/${avatar.replace(/^\/?storage\//, '')}`;
+  };
+
   return (
     <nav className="bg-[#3E2723] text-[#F4EBD9] px-6 py-4 shadow-md">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
@@ -15,7 +24,6 @@ export default function Navbar({ user, handleLogout }) {
         {/* Navigation Links */}
         <div className="flex items-center gap-6">
           <Link to="/" className="hover:text-[#D4AF37] transition-colors">Home</Link>
-          <Link to="/favorites" className="hover:text-[#D4AF37] transition-colors">Favorites</Link>
 
           {/* Auth Section */}
           {user ? (
@@ -26,7 +34,7 @@ export default function Navbar({ user, handleLogout }) {
               >
                 {user.avatar ? (
                   <img 
-                    src={user.avatar} 
+                    src={getAvatarUrl(user.avatar)} 
                     alt="Avatar" 
                     className="w-full h-full object-cover" 
                   />
@@ -54,6 +62,13 @@ export default function Navbar({ user, handleLogout }) {
                     className="block px-4 py-2 text-sm text-[#3E2723] hover:bg-[#F4EBD9]"
                   >
                     My Profile
+                  </Link>
+                  <Link 
+                    to="/favorites" 
+                    onClick={() => setDropdownOpen(false)}
+                    className="block px-4 py-2 text-sm text-[#3E2723] hover:bg-[#F4EBD9]"
+                  >
+                    Favorites
                   </Link>
                   <button 
                     onClick={() => {
