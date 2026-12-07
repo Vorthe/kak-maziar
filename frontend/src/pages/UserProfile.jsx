@@ -8,15 +8,21 @@ export default function UserProfile() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [avatar, setAvatar] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   // ۱. آپلود آواتار
-  const handleAvatarUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleAvatarUpload = async () => {
+    if (!selectedFile) return;
     const formData = new FormData();
-    formData.append('avatar', file);
+    formData.append('avatar', selectedFile);
     try {
       await api.post('/api/profile/avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
@@ -72,7 +78,14 @@ export default function UserProfile() {
         {/* آپلود آواتار */}
         <div className="bg-[#FDFBF7] border border-[#E0C8A8] rounded-xl p-6 shadow-sm text-center">
           <h2 className="text-xl font-['Cinzel'] mb-4 text-[#3E2723]">Profile Picture</h2>
-          <input type="file" accept="image/*" onChange={handleAvatarUpload} className="w-full p-2 border border-[#E0C8A8] rounded bg-white" />
+          <input type="file" accept="image/*" onChange={handleFileChange} className="w-full p-2 border border-[#E0C8A8] rounded bg-white" />
+          <button
+            onClick={handleAvatarUpload}
+            disabled={!selectedFile}
+            className="mt-4 w-full bg-[#7B241C] text-[#F4EBD9] p-3 rounded-md font-['Cinzel'] hover:bg-[#D4AF37] hover:text-[#3E2723] transition-all disabled:opacity-50"
+          >
+            Upload Avatar
+          </button>
         </div>
 
         {/* تغییر نام و ایمیل */}
