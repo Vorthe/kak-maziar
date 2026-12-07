@@ -73,9 +73,12 @@ RUN rm -f bootstrap/cache/*.php && \
 # تنظیم دسترسی‌ها
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# تنظیمات Nginx
+# نصب envsubst برای خواندن متغیر $PORT
+RUN apt-get update && apt-get install -y gettext-base && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# ساخت تمپلیت Nginx با متغیر داینامیک
 RUN echo "server { \
-    listen 8080; \
+    listen \${PORT}; \
     root /var/www/html/public; \
     index index.php index.html; \
     location / { \
@@ -86,7 +89,7 @@ RUN echo "server { \
         fastcgi_pass 127.0.0.1:9000; \
         fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name; \
     } \
-}" > /etc/nginx/conf.d/default.conf
+}" > /etc/nginx/conf.d/default.conf.template
 
 # تنظیمات Supervisor (شامل PHP-FPM، Nginx و Queue Worker)
 RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'\n\n[program:queue-worker]\ncommand=php artisan queue:work redis --sleep=3 --tries=3\nautostart=true\nautorestart=true\nuser=www-data\nstdout_logfile=/dev/stdout\nstdout_logfile_maxbytes=0\nstderr_logfile=/dev/stderr\nstderr_logfile_maxbytes=0" > /etc/supervisor/conf.d/supervisord.conf
@@ -100,6 +103,7 @@ php artisan storage:link\n\
 php artisan migrate --force\n\
 php artisan db:seed --force\n\
 gosu www-data php artisan migrate --force\n\
+envsubst '\''$PORT'\'' < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf\n\
 exec supervisord -c /etc/supervisor/conf.d/supervisord.conf' > /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
 EXPOSE 8080
