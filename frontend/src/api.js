@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // در محیط پروداکشن، از آدرس نسبی استفاده می‌کنیم تا هم روی رندر کار کند و هم روی لوکال
-const baseURL = window.location.origin;
+const baseURL = import.meta.env.DEV ? 'http://localhost:8000' : window.location.origin;
 
 const api = axios.create({
     baseURL: baseURL,

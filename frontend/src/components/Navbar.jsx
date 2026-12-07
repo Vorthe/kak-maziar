@@ -1,51 +1,63 @@
-import { Link, useNavigate } from 'react-router-dom';
-import api, { ensureCsrf } from '../api';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function Navbar({ user, setUser }) {
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    try {
-      await ensureCsrf();
-      await api.post('/api/logout');
-    } catch (error) {
-      console.error('Logout API error:', error);
-    } finally {
-      setUser(null);
-      navigate('/login');
-      window.location.href = '/login';
-    }
-  };
+export default function Navbar({ user, handleLogout }) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   return (
-    <nav className="bg-[#3E2723] text-[#F4EBD9] p-4 shadow-md font-['Cinzel']">
-      <div className="max-w-6xl mx-auto flex justify-between items-center">
-        {/* Logo */}
-        <Link to="/" className="text-xl font-bold text-[#D4AF37] tracking-widest">
-          kak-maziar
+    <nav className="bg-[#3E2723] text-[#F4EBD9] px-6 py-4 shadow-md">
+      <div className="max-w-7xl mx-auto flex justify-between items-center">
+        {/* Logo / Brand */}
+        <Link to="/" className="text-xl font-bold font-['Cinzel'] tracking-wider text-[#D4AF37]">
+          Kak Maziar
         </Link>
 
         {/* Navigation Links */}
-        <div className="flex gap-5 items-center text-sm">
+        <div className="flex items-center gap-6">
           <Link to="/" className="hover:text-[#D4AF37] transition-colors">Home</Link>
-          <Link to="/articles" className="hover:text-[#D4AF37] transition-colors">Articles</Link>
-          <Link to="/about" className="hover:text-[#D4AF37] transition-colors">About</Link>
-          <Link to="/podcasts" className="hover:text-[#D4AF37] transition-colors">Podcasts</Link>
           <Link to="/favorites" className="hover:text-[#D4AF37] transition-colors">Favorites</Link>
-          <Link to="/shop" className="hover:text-[#D4AF37] transition-colors">Shop</Link>
-          <Link to="/test" className="hover:text-[#D4AF37] transition-colors">Placement Test</Link>
-          <Link to="/dashboard" className="hover:text-[#D4AF37] transition-colors">Dashboard</Link>
 
           {/* Auth Section */}
           {user ? (
-            <div className="flex items-center gap-4 ml-4 border-l border-[#D4AF37] pl-4">
-              <span className="text-[#F4EBD9] text-xs">Hello, {user.name}</span>
+            <div className="relative ml-4">
               <button 
-                onClick={handleLogout} 
-                className="bg-[#7B241C] text-[#F4EBD9] px-4 py-2 rounded-md hover:bg-[#D4AF37] hover:text-[#3E2723] transition-colors shadow-sm"
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-[#7B241C] text-[#F4EBD9] font-bold font-['Cinzel'] focus:outline-none border border-[#D4AF37]"
               >
-                Logout
+                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </button>
+
+              {dropdownOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-[#FDFBF7] border border-[#E0C8A8] rounded-md shadow-lg py-2 z-50">
+                  <div className="px-4 py-2 text-sm text-[#3E2723] border-b border-[#E0C8A8]">
+                    <p className="font-bold">{user.name}</p>
+                    <p className="text-xs truncate text-gray-500">{user.email}</p>
+                  </div>
+                  <Link 
+                    to="/dashboard" 
+                    onClick={() => setDropdownOpen(false)}
+                    className="block px-4 py-2 text-sm text-[#3E2723] hover:bg-[#F4EBD9]"
+                  >
+                    Dashboard
+                  </Link>
+                  <Link 
+                    to="/profile" 
+                    onClick={() => setDropdownOpen(false)}
+                    className="block px-4 py-2 text-sm text-[#3E2723] hover:bg-[#F4EBD9]"
+                  >
+                    My Profile
+                  </Link>
+                  <button 
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      handleLogout();
+                    }} 
+                    className="block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-[#F4EBD9]"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-3 ml-4 border-l border-[#D4AF37] pl-4">

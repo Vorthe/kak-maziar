@@ -13,6 +13,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import About from './pages/About';
 import Podcasts from './pages/Podcasts';
 import Favorites from './pages/Favorites';
+import UserProfile from './pages/UserProfile';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -127,6 +128,10 @@ export default function App() {
           element={
             <StudentDashboard user={user} />
           }
+        />
+        <Route
+          path="/profile"
+          element={<UserProfile />}
         />
         <Route
           path="/login"
