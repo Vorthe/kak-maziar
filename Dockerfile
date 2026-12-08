@@ -92,7 +92,7 @@ RUN echo "server { \
 }" > /etc/nginx/conf.d/default.conf.template
 
 # تنظیمات Supervisor (شامل PHP-FPM، Nginx و Queue Worker)
-RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'\n\n[program:queue-worker]\ncommand=php artisan queue:work redis --sleep=3 --tries=3\nautostart=true\nautorestart=true\nuser=www-data\nstdout_logfile=/dev/stdout\nstdout_logfile_maxbytes=0\nstderr_logfile=/dev/stderr\nstderr_logfile_maxbytes=0" > /etc/supervisor/conf.d/supervisord.conf
+RUN echo "[supervisord]\nnodaemon=true\n\n[program:php-fpm]\ncommand=php-fpm\n\n[program:nginx]\ncommand=nginx -g 'daemon off;'\n\n[program:queue-worker]\ncommand=php artisan queue:work redis --sleep=3 --tries=3\nautostart=true\nautorestart=true\nuser=www-data\nstopwaitsecs=3600\nstdout_logfile=/dev/stdout\nstdout_logfile_maxbytes=0\nstderr_logfile=/dev/stderr\nstderr_logfile_maxbytes=0" > /etc/supervisor/conf.d/supervisord.conf
 
 # اسکریپت شروع
 RUN echo '#!/bin/sh\n\
