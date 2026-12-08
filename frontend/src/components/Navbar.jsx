@@ -24,6 +24,11 @@ export default function Navbar({ user, handleLogout }) {
         {/* Navigation Links */}
         <div className="flex items-center gap-6">
           <Link to="/" className="hover:text-[#D4AF37] transition-colors">Home</Link>
+          <Link to="/articles" className="hover:text-[#D4AF37] transition-colors">Articles</Link>
+          <Link to="/test" className="hover:text-[#D4AF37] transition-colors">Placement Test</Link>
+          <Link to="/shop" className="hover:text-[#D4AF37] transition-colors">Shop</Link>
+          <Link to="/podcasts" className="hover:text-[#D4AF37] transition-colors">Podcasts</Link>
+          <Link to="/about" className="hover:text-[#D4AF37] transition-colors">About</Link>
 
           {/* Auth Section */}
           {user ? (
