@@ -12,6 +12,7 @@ import TestResult from './pages/TestResult';
 import StudentDashboard from './pages/StudentDashboard';
 import About from './pages/About';
 import Podcasts from './pages/Podcasts';
+import Shop from './pages/Shop';
 import Favorites from './pages/Favorites';
 import UserProfile from './pages/UserProfile';
 
@@ -88,6 +89,10 @@ export default function App() {
           }
         />
         <Route
+          path="/shop"
+          element={<Shop />}
+        />
+        <Route
           path="/favorites"
           element={
             <Favorites user={user} onLogin={handleLogin} onNavigate={handleNavigate} />
@@ -135,15 +140,11 @@ export default function App() {
         />
         <Route
           path="/login"
-          element={
-            <Login setUser={setUser} />
-          }
+          element={<Login setUser={setUser} />}
         />
         <Route
           path="/register"
-          element={
-            <Register setUser={setUser} />
-          }
+          element={<Register setUser={setUser} />}
         />
       </Routes>
     </BrowserRouter>

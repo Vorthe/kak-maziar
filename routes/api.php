@@ -3,6 +3,8 @@
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassRequestController;
+use App\Http\Controllers\PodcastController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\Route;
@@ -29,3 +31,6 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::apiResource('articles', ArticleController::class)->only(['index', 'show']);
+
+Route::get('/podcasts', [PodcastController::class, 'index']);
+Route::get('/products', [ProductController::class, 'index']);

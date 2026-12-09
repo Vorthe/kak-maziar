@@ -1,19 +1,19 @@
-import React from 'react';
-
-const podcastLinks = [
-  {
-    name: 'Coffee Break English',
-    url: 'https://example.com/podcast/coffee-break-english',
-    description: 'Learn English with daily coffee break lessons.',
-  },
-  {
-    name: 'English with Friends',
-    url: 'https://example.com/podcast/english-with-friends',
-    description: 'Join our friendly community for English practice.',
-  },
-];
+import React, { useEffect, useState } from 'react';
+import api from '../api';
 
 export default function Podcasts() {
+  const [podcasts, setPodcasts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api
+      .get('/api/podcasts')
+      .then((res) => setPodcasts(res.data))
+      .catch((err) => setError(err.response?.data?.message || 'Failed to load podcasts.'))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div>
       {/* Hero Section */}
@@ -32,22 +32,38 @@ export default function Podcasts() {
           <h2 className="text-2xl font-[Cinzel] text-[#3E2723] mb-4">
             Podcast Links
           </h2>
-          <div className="flex flex-col gap-4">
-            {podcastLinks.map((podcast) => (
-              <a
-                key={podcast.name}
-                href={podcast.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block p-5 rounded-lg border border-[#E0C8A8] hover:border-[#D4AF37] hover:shadow-lg transition"
-              >
-                <h3 className="text-[#3E2723] font-[Cinzel] text-lg mb-1">
-                  {podcast.name}
-                </h3>
-                <p className="text-[#6B5A4A]">{podcast.description}</p>
-              </a>
-            ))}
-          </div>
+
+          {loading ? (
+            <p className="text-[#6B5A4A]">Loading podcasts...</p>
+          ) : error ? (
+            <p className="text-[#b91c1c]">{error}</p>
+          ) : podcasts.length === 0 ? (
+            <p className="text-[#6B5A4A]">No podcasts available yet.</p>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {podcasts.map((podcast) => (
+                <div
+                  key={podcast.id}
+                  className="block p-5 rounded-lg border border-[#E0C8A8] hover:border-[#D4AF37] hover:shadow-lg transition"
+                >
+                  <h3 className="text-[#3E2723] font-[Cinzel] text-lg mb-1">
+                    {podcast.title}
+                  </h3>
+                  <p className="text-[#6B5A4A]">
+                    {podcast.description || 'No description available.'}
+                  </p>
+                  <a
+                    href={podcast.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block mt-2 text-[#7B241C] underline hover:text-[#D4AF37]"
+                  >
+                    {podcast.url}
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
 
