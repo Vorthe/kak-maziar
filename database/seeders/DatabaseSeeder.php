@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Page;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -20,7 +21,13 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. اجرای سیدر سوالات
+        // 2. About page content
+        Page::updateOrCreate(
+            ['slug' => 'about'],
+            ['content' => '<h2>My Story</h2><p>Write your story here...</p>']
+        );
+
+        // 3. اجرای سیدر سوالات
         $this->call([
             TestSeeder::class,
         ]);

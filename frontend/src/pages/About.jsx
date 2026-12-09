@@ -1,26 +1,96 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import api from '../api';
+
+const parseTimelineItems = (html) => {
+  if (!html || typeof window === 'undefined') {
+    return [];
+  }
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const hasHeadings = Array.from(doc.body.children).some((element) =>
+    /^H[1-4]$/.test(element.tagName),
+  );
+
+  if (!hasHeadings) {
+    const text = doc.body.textContent.trim();
+
+    if (!text) {
+      return [];
+    }
+
+    return [
+      {
+        title: '',
+        html: `<p>${text.replace(/\n+/g, '<br />')}</p>`,
+      },
+    ];
+  }
+
+  const items = [];
+  let current = null;
+
+  Array.from(doc.body.childNodes).forEach((node) => {
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return;
+    }
+
+    if (/^H[1-4]$/.test(node.tagName)) {
+      current = { title: node.textContent.trim(), html: '' };
+      items.push(current);
+      return;
+    }
+
+    if (current) {
+      current.html += node.outerHTML;
+    } else {
+      current = { title: '', html: node.outerHTML };
+      items.push(current);
+    }
+  });
+
+  return items;
+};
 
 export default function About() {
-  const timelineItems = [
-    {
-      title: 'My Story',
-      content: 'A brief overview of my background and journey.',
-    },
-    {
-      title: 'Where I am from',
-      content: 'My roots and hometown.',
-    },
-    {
-      title: 'Why I became a teacher',
-      content: 'The moment I decided to teach.',
-    },
-  ];
+  const [page, setPage] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api
+      .get('/api/pages/about')
+      .then((res) => setPage(res.data))
+      .catch((err) =>
+        setError(err.response?.data?.message || 'Failed to load the About page.'),
+      )
+      .finally(() => setLoading(false));
+  }, []);
+
+  const timelineItems = page ? parseTimelineItems(page.content || '') : [];
 
   const polaroidPhotos = [
     { title: 'My Coffee', image: 'https://placehold.co/400x300/ecf0f1/333333?text=My+Coffee' },
     { title: 'My Books', image: 'https://placehold.co/400x300/ecf0f1/333333?text=My+Books' },
     { title: 'My City', image: 'https://placehold.co/400x300/ecf0f1/333333?text=My+City' },
   ];
+
+  if (loading) {
+    return (
+      <div className="py-20 text-center text-[#6B5A4A]">
+        Loading about page...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-10 px-4 sm:px-8">
+        <div className="mx-auto max-w-2xl rounded-lg border border-red-200 bg-red-50 p-4 text-[#b91c1c]">
+          {error}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -37,25 +107,43 @@ export default function About() {
       {/* Timeline Section */}
       <section className="py-10 sm:py-14 px-4 sm:px-8">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-2xl font-[Cinzel] text-[#3E2723] text-center mb-2">
-            My Story
-          </h2>
           <div className="timeline">
-            {timelineItems.map((item, index) => (
-              <div key={item.title} className="timeline-item">
+            {timelineItems.length > 0 ? (
+              timelineItems.map((item, index) => (
+                <div key={`${item.title}-${index}`} className="timeline-item">
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 rounded-full bg-[#D4AF37] border-3 border-[#F4EBD9] flex items-center justify-center text-[#3E2723] font-[Cinzel] font-bold text-sm shadow-md">
+                      {index + 1}
+                    </div>
+                  </div>
+                  <div className="timeline-content flex-1">
+                    {item.title && (
+                      <h3 className="text-xl font-[Cinzel] text-[#3E2723] mb-1">
+                        {item.title}
+                      </h3>
+                    )}
+                    <div dangerouslySetInnerHTML={{ __html: item.html }} />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="timeline-item">
                 <div className="flex flex-col items-center">
                   <div className="w-10 h-10 rounded-full bg-[#D4AF37] border-3 border-[#F4EBD9] flex items-center justify-center text-[#3E2723] font-[Cinzel] font-bold text-sm shadow-md">
-                    {index + 1}
+                    1
                   </div>
                 </div>
                 <div className="timeline-content flex-1">
                   <h3 className="text-xl font-[Cinzel] text-[#3E2723] mb-1">
-                    {item.title}
+                    My Story
                   </h3>
-                  <p className="text-[#6B5A4A]">{item.content}</p>
+                  <p className="text-[#6B5A4A]">
+                    Your story will appear here once it is added in the admin
+                    panel.
+                  </p>
                 </div>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </section>
