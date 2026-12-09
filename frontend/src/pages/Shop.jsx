@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api';
+
+const getImageUrl = (image) => {
+  if (!image) return null;
+  if (image.startsWith('http')) return image;
+  const path = image.replace(/^\/?(?:storage\/)?/, '');
+  return `${window.location.origin}/storage/${path}`;
+};
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
@@ -93,53 +101,91 @@ export default function Shop() {
               gap: '1.5rem',
             }}
           >
-            {products.map((product) => (
-              <div
-                key={product.id}
-                style={{
-                  padding: '1.25rem',
-                  backgroundColor: '#FBF6EC',
-                  border: '1px solid #E0C8A8',
-                  borderRadius: '8px',
-                  boxShadow: '0 1px 3px rgba(62, 39, 35, 0.08)',
-                  transition: 'box-shadow 0.15s, border-color 0.15s',
-                }}
-              >
-                <h2
+            {products.map((product) => {
+              const imageUrl = getImageUrl(product.cover_image);
+
+              return (
+                <Link
+                  key={product.id}
+                  to={`/shop/${product.id}`}
+                  state={{ product }}
                   style={{
-                    margin: 0,
-                    fontFamily: 'Cinzel, serif',
-                    fontSize: '1.15rem',
-                    color: '#3E2723',
+                    display: 'block',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                    padding: '1.25rem',
+                    backgroundColor: '#FBF6EC',
+                    border: '1px solid #E0C8A8',
+                    borderRadius: '8px',
+                    boxShadow: '0 1px 3px rgba(62, 39, 35, 0.08)',
+                    transition: 'box-shadow 0.15s, border-color 0.15s',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(62, 39, 35, 0.15)';
+                    e.currentTarget.style.borderColor = '#D4AF37';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.boxShadow = '0 1px 3px rgba(62, 39, 35, 0.08)';
+                    e.currentTarget.style.borderColor = '#E0C8A8';
                   }}
                 >
-                  {product.name}
-                </h2>
-                <p
-                  style={{
-                    margin: '0.5rem 0',
-                    color: '#6B5A4A',
-                    fontSize: '0.95rem',
-                    minHeight: '2.5em',
-                  }}
-                >
-                  {product.description || 'No description available.'}
-                </p>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    padding: '0.25rem 0.7rem',
-                    backgroundColor: '#7B241C',
-                    color: '#F4EBD9',
-                    borderRadius: '6px',
-                    fontSize: '0.9rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  {Number(product.price).toLocaleString()}
-                </span>
-              </div>
-            ))}
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={product.name}
+                      style={{
+                        width: '100%',
+                        height: '180px',
+                        objectFit: 'cover',
+                        borderRadius: '6px',
+                        backgroundColor: '#F4EBD9',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '180px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '6px',
+                        backgroundColor: '#F4EBD9',
+                        color: '#9C8B7A',
+                        fontSize: '0.9rem',
+                      }}
+                    >
+                      No image
+                    </div>
+                  )}
+
+                  <h2
+                    style={{
+                      margin: '1rem 0 0.5rem',
+                      fontFamily: 'Cinzel, serif',
+                      fontSize: '1.15rem',
+                      color: '#3E2723',
+                    }}
+                  >
+                    {product.name}
+                  </h2>
+
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      padding: '0.25rem 0.7rem',
+                      backgroundColor: '#7B241C',
+                      color: '#F4EBD9',
+                      borderRadius: '6px',
+                      fontSize: '0.9rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {Number(product.price).toLocaleString()}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         )}
       </main>

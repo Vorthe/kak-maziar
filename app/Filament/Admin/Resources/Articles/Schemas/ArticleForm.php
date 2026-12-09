@@ -26,11 +26,13 @@ class ArticleForm
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true),
-                TextInput::make('level')
+                Select::make('level')
                     ->label('Level')
-                    ->required()
-                    ->numeric()
-                    ->default(1),
+                    ->options([
+                        'A1' => 'A1', 'A2' => 'A2', 'B1' => 'B1', 'B2' => 'B2', 'C1' => 'C1', 'C2' => 'C2',
+                    ])
+                    ->searchable()
+                    ->nullable(),
                 \Filament\Forms\Components\Textarea::make('content')
                     ->label('Content')
                     ->required()

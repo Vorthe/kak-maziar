@@ -13,6 +13,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import About from './pages/About';
 import Podcasts from './pages/Podcasts';
 import Shop from './pages/Shop';
+import ProductDetail from './pages/ProductDetail';
 import Favorites from './pages/Favorites';
 import UserProfile from './pages/UserProfile';
 
@@ -91,6 +92,10 @@ export default function App() {
         <Route
           path="/shop"
           element={<Shop />}
+        />
+        <Route
+          path="/shop/:id"
+          element={<ProductDetail />}
         />
         <Route
           path="/favorites"

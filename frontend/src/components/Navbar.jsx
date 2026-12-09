@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import api, { ensureCsrf } from '../api';
 
-export default function Navbar({ user, handleLogout }) {
+export default function Navbar({ user, setUser }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await ensureCsrf();
+      await api.post('/api/logout');
+    } catch (error) {
+      console.error('Logout API error:', error);
+    } finally {
+      setUser(null);
+      window.location.href = '/login'; // Force redirect
+    }
+  };
 
   const getAvatarUrl = (avatar) => {
     if (!avatar) return null;
@@ -75,11 +88,8 @@ export default function Navbar({ user, handleLogout }) {
                   >
                     Favorites
                   </Link>
-                  <button 
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      handleLogout();
-                    }} 
+                  <button
+                    onClick={handleLogout}
                     className="block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-[#F4EBD9]"
                   >
                     Logout
