@@ -3,8 +3,8 @@
 namespace App\Filament\Admin\Resources\Podcasts\Schemas;
 
 use Filament\Schemas\Schema;
-use Filament\Schemas\Components\TextInput;
-use Filament\Schemas\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 
 class PodcastForm
 {
