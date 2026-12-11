@@ -1,9 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { ensureCsrf } from '../api';
 
 export default function Navbar({ user, setUser }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -45,7 +56,7 @@ export default function Navbar({ user, setUser }) {
 
           {/* Auth Section */}
           {user ? (
-            <div className="relative ml-4">
+            <div className="relative ml-4" ref={dropdownRef}>
               <button 
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className="flex items-center justify-center w-10 h-10 rounded-full bg-[#7B241C] text-[#F4EBD9] font-bold font-['Cinzel'] focus:outline-none overflow-hidden border-2 border-[#D4AF37]"
