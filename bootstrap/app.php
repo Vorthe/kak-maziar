@@ -10,6 +10,7 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: fn () => require __DIR__.'/../routes/stripe.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // اعتماد به پروکسی‌ها برای تشخیص درست HTTPS

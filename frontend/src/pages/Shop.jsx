@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
+import StripeCheckout from '../components/StripeCheckout';
 
 const getImageUrl = (image) => {
   if (!image) return null;
@@ -13,6 +14,8 @@ export default function Shop() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [clientSecret, setClientSecret] = useState(null);
+  const [paymentError, setPaymentError] = useState('');
 
   useEffect(() => {
     api
@@ -21,6 +24,21 @@ export default function Shop() {
       .catch((err) => setError(err.response?.data?.message || 'Failed to load products.'))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleBuyNow = async (product) => {
+    setPaymentError('');
+
+    try {
+      const { data } = await api.post('/stripe/create-payment-intent', {
+        product_id: product.id,
+        amount: product.price,
+      });
+
+      setClientSecret(data.clientSecret);
+    } catch (err) {
+      setPaymentError(err.response?.data?.message || 'Unable to start payment.');
+    }
+  };
 
   if (loading) {
     return (
@@ -80,6 +98,12 @@ export default function Shop() {
       </header>
 
       <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '2rem 1rem 3rem' }}>
+        {paymentError && (
+          <div className="mx-auto mb-4 max-w-[1100px] rounded-md border border-red-300 bg-red-50 p-3 text-center text-sm text-red-700">
+            {paymentError}
+          </div>
+        )}
+
         {products.length === 0 ? (
           <div
             style={{
@@ -105,8 +129,8 @@ export default function Shop() {
               const imageUrl = getImageUrl(product.cover_image);
 
               return (
+                <div key={product.id} className="flex flex-col">
                 <Link
-                  key={product.id}
                   to={`/shop/${product.id}`}
                   state={{ product }}
                   style={{
@@ -184,11 +208,28 @@ export default function Shop() {
                     {Number(product.price).toLocaleString()}
                   </span>
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => handleBuyNow(product)}
+                  className="btn-primary mt-4 w-full"
+                >
+                  Buy Now
+                </button>
+                </div>
               );
             })}
           </div>
         )}
       </main>
+
+      {clientSecret && (
+        <StripeCheckout
+          clientSecret={clientSecret}
+          onSuccess={() => setClientSecret(null)}
+          onClose={() => setClientSecret(null)}
+        />
+      )}
     </div>
   );
 }
