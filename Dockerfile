@@ -1,7 +1,7 @@
 # ---------- مرحله ۱: بیلد فرانت‌اند ری‌اکت ----------
 FROM node:20-alpine AS frontend-builder
 ARG VITE_STRIPE_PUBLIC_KEY
-ENV VITE_STRIPE_PUBLIC_KEY=$VITE_STRIPE_PUBLIC_KEY
+ENV VITE_STRIPE_PUBLIC_KEY=${VITE_STRIPE_PUBLIC_KEY}
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm install
