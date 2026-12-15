@@ -1,3 +1,4 @@
+import { loadStripe } from '@stripe/stripe-js';
 import { useEffect, useRef, useState } from 'react';
 
 const StripeCheckout = ({ clientSecret, onSuccess, onClose }) => {
@@ -21,25 +22,25 @@ const StripeCheckout = ({ clientSecret, onSuccess, onClose }) => {
         return;
       }
 
-      if (!window.Stripe) {
-        setError('Stripe.js failed to load. Check the Stripe.js script in index.html.');
+      const loadedStripe = await loadStripe(publishableKey);
+
+      if (cancelled) return;
+
+      if (!loadedStripe) {
+        setError('Stripe failed to load. Please check your connection and try again.');
         return;
       }
 
-      const stripe = window.Stripe(publishableKey);
-      const elements = stripe.elements({ clientSecret });
+      const elements = loadedStripe.elements({ clientSecret });
       paymentElement = elements.create('payment');
 
       if (paymentElementRef.current) {
         paymentElement.mount(paymentElementRef.current);
       }
 
-      if (cancelled) {
-        paymentElement.destroy();
-        return;
-      }
+      if (cancelled) return;
 
-      setStripe(stripe);
+      setStripe(loadedStripe);
       setElements(elements);
     };
 
