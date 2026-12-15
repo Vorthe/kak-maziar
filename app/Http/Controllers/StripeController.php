@@ -17,10 +17,8 @@ class StripeController extends Controller
             'amount' => ['required', 'integer', 'min:50'],
         ]);
 
-        $user = $request->user();
-
-        if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+        if (! auth()->check()) {
+            return response()->json(['error' => 'Unauthenticated'], 401);
         }
 
         \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
@@ -38,7 +36,7 @@ class StripeController extends Controller
         }
 
         $order = Order::create([
-            'user_id' => $user->id,
+            'user_id' => auth()->id(),
             'total' => $validated['amount'],
             'status' => 'pending',
             'stripe_payment_intent_id' => $intent->id,
